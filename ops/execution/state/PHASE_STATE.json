@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "current_phase": "L0_FOUNDATION",
+  "current_phase_status": "not_started",
+  "completed_phases": [],
+  "failed_phases": [],
+  "checkpoints": [],
+  "active_services": [],
+  "last_successful_checkpoint": null,
+  "next_action": "Run scripts/bootstrap.sh to install host prerequisites, then `make run` to enter the autonomous loop.",
+  "known_issues": [],
+  "rollback_available": false,
+  "retry": {
+    "attempts": 0,
+    "max_attempts": 3,
+    "backoff_seconds": 30
+  },
+  "budgets": {
+    "wall_clock_minutes_spent": 0,
+    "wall_clock_minutes_cap": 360,
+    "usd_spent": 0.0,
+    "usd_cap": 50.0
+  },
+  "operator": {
+    "human_required": true,
+    "human_action_summary": "Provide .env file at /opt/aiteam/.env (Kimi API key, GitHub App key, DB passwords) before running bootstrap. See docs/agent-handoff-system.md."
+  },
+  "updated_at": "1970-01-01T00:00:00Z",
+  "updated_by": "init"
+}

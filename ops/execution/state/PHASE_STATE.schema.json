@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eternalnumb.github.io/project/PHASE_STATE.schema.json",
+  "title": "PHASE_STATE",
+  "description": "Canonical state file for the autonomous execution system. Read at the start of every agent run, written after every checkpoint.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "current_phase",
+    "current_phase_status",
+    "completed_phases",
+    "failed_phases",
+    "checkpoints",
+    "active_services",
+    "last_successful_checkpoint",
+    "next_action",
+    "known_issues",
+    "rollback_available",
+    "retry",
+    "budgets",
+    "operator",
+    "updated_at",
+    "updated_by"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "current_phase": {
+      "type": "string",
+      "enum": [
+        "L0_FOUNDATION",
+        "L1_INFRASTRUCTURE",
+        "L2_LLM_GATEWAY",
+        "L3_SINGLE_AGENT",
+        "L4_MULTI_AGENT",
+        "L5_GIT_INTEGRATION",
+        "L6_AUTONOMOUS_EPIC",
+        "L7_PRODUCTION_HARDENING",
+        "DONE"
+      ]
+    },
+    "current_phase_status": {
+      "type": "string",
+      "enum": ["not_started", "running", "validated", "failed", "rolled_back", "blocked_on_human"]
+    },
+    "completed_phases": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "failed_phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["phase", "at", "reason", "attempts"],
+        "properties": {
+          "phase": { "type": "string" },
+          "at": { "type": "string", "format": "date-time" },
+          "reason": { "type": "string" },
+          "attempts": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "checkpoints": {
+      "type": "array",
+      "description": "Per-checkpoint records (smaller units inside a phase). Append-only.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["phase", "name", "status", "at"],
+        "properties": {
+          "phase": { "type": "string" },
+          "name": { "type": "string" },
+          "status": { "type": "string", "enum": ["passed", "failed", "skipped"] },
+          "at": { "type": "string", "format": "date-time" },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "active_services": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "last_successful_checkpoint": {
+      "type": ["string", "null"]
+    },
+    "next_action": {
+      "type": "string",
+      "description": "Human-readable description of what the next agent run should do."
+    },
+    "known_issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severity", "summary"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+          "summary": { "type": "string" },
+          "workaround": { "type": "string" },
+          "linked_log": { "type": "string" }
+        }
+      }
+    },
+    "rollback_available": { "type": "boolean" },
+    "retry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attempts", "max_attempts", "backoff_seconds"],
+      "properties": {
+        "attempts": { "type": "integer", "minimum": 0 },
+        "max_attempts": { "type": "integer", "minimum": 1 },
+        "backoff_seconds": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wall_clock_minutes_spent", "wall_clock_minutes_cap", "usd_spent", "usd_cap"],
+      "properties": {
+        "wall_clock_minutes_spent": { "type": "number", "minimum": 0 },
+        "wall_clock_minutes_cap": { "type": "number", "minimum": 0 },
+        "usd_spent": { "type": "number", "minimum": 0 },
+        "usd_cap": { "type": "number", "minimum": 0 }
+      }
+    },
+    "operator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["human_required", "human_action_summary"],
+      "properties": {
+        "human_required": { "type": "boolean" },
+        "human_action_summary": { "type": "string" }
+      }
+    },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "updated_by": { "type": "string", "description": "Agent ID or 'human' or 'phase-runner'" }
+  }
+}
